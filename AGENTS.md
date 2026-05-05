@@ -223,6 +223,11 @@ npm run test:cov
 npm run test:mut -- --dryRunOnly
 ```
 
+> [!TIP]
+> If `npx` or Stryker reports `EPERM` under `~/.npm`, rerun with full
+> filesystem access or use a writable temp cache:
+> `npm_config_cache=/tmp/reactive-npm-cache`.
+
 - Behavior changes must be covered by `node:test` tests using existing
   fixtures.
 - Protocol changes must cover:
