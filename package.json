@@ -8,6 +8,13 @@
     "node": ">=24"
   },
   "exports": "./src/index.js",
+  "files": [
+    "src",
+    ".github/CONTRIBUTING.md",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
   "imports": {
     "#*": "./src/*.js"
   },
@@ -18,8 +25,9 @@
   "homepage": "https://github.com/nicholaswmin/reactive#readme",
   "bugs": "https://github.com/nicholaswmin/reactive/issues",
   "scripts": {
-    "test": "node --test \"test/**/*.test.js\"",
-    "test:cov": "node --test --experimental-test-coverage \"test/**/*.test.js\"",
-    "test:mut": "npx -y -p @stryker-mutator/core@9.6.1 -p @stryker-mutator/tap-runner@9.6.1 stryker run --testRunner tap --testFiles \"test/**/*.test.js\" --reporters clear-text,progress --cleanTempDir always"
+    "test": "node --test --test-skip-pattern \"^#perf\" \"test/**/*.test.js\"",
+    "test:cov": "node --test --experimental-test-coverage --test-skip-pattern \"^#perf\" \"test/**/*.test.js\"",
+    "test:mut": "npx -y -p @stryker-mutator/core@9.6.1 -p @stryker-mutator/tap-runner@9.6.1 stryker run --testRunner tap --testRunnerNodeArgs \"--test-skip-pattern=^#perf\" --testFiles \"test/**/*.test.js\" --reporters clear-text,progress --cleanTempDir always",
+    "test:perf": "node --test \"test/perf.test.js\" \"test/utils/perf/test/**/*.test.js\""
   }
 }

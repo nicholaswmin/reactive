@@ -200,99 +200,97 @@ const commandsFor = (model, gen) => {
   return commands
 }
 
-test('Reactive', async t => {
-  await t.test('#model', async t => {
-    await t.test('local sequences match the plain-object model', async t => {
-      for (let seed = 1; seed <= 20; seed++) {
-        await t.test(`seed ${seed}`, async t => {
-          const { User } = createContext()
-          const gen = new Generator(seed)
-          const model = initialState()
-          const id = `local-${seed}`
-          const user = new User(id, snapshot(model))
+test('#model', async t => {
+  await t.test('local sequences match the plain-object model', async t => {
+    for (let seed = 1; seed <= 20; seed++) {
+      await t.test(`seed ${seed}`, async t => {
+        const { User } = createContext()
+        const gen = new Generator(seed)
+        const model = initialState()
+        const id = `local-${seed}`
+        const user = new User(id, snapshot(model))
+
+        t.assert.models(user, expected(id, model), {
+          command: 'initial',
+          seed,
+          step: 'initial',
+        })
+
+        for (let step = 0; step < 40; step++) {
+          const command = gen.pick(commandsFor(model, gen))
+
+          command.run(user)
 
           t.assert.models(user, expected(id, model), {
-            command: 'initial',
+            command: command.name,
             seed,
-            step: 'initial',
+            step,
           })
+          t.assert.strictEqual(new User(id, { ignored: true }), user)
+        }
+      })
+    }
+  })
 
-          for (let step = 0; step < 40; step++) {
-            const command = gen.pick(commandsFor(model, gen))
+  await t.test('replicated sequences converge to the same model', async t => {
+    for (let seed = 1; seed <= 20; seed++) {
+      await t.test(`seed ${seed}`, async t => {
+        const { a, b } = createLinkedContexts()
+        const gen = new Generator(seed)
+        const model = initialState()
+        const id = `linked-${seed}`
+        const left = new a.User(id, snapshot(model))
+        const right = await b.User.sync(id)
 
-            command.run(user)
-
-            t.assert.models(user, expected(id, model), {
-              command: command.name,
-              seed,
-              step,
-            })
-            t.assert.strictEqual(new User(id, { ignored: true }), user)
-          }
+        t.assert.models(left, expected(id, model), {
+          command: 'initial',
+          seed,
+          side: 'left',
+          step: 'initial',
         })
-      }
-    })
+        t.assert.models(right, expected(id, model), {
+          command: 'initial',
+          seed,
+          side: 'right',
+          step: 'initial',
+        })
 
-    await t.test('replicated sequences converge to the same model', async t => {
-      for (let seed = 1; seed <= 20; seed++) {
-        await t.test(`seed ${seed}`, async t => {
-          const { a, b } = createLinkedContexts()
-          const gen = new Generator(seed)
-          const model = initialState()
-          const id = `linked-${seed}`
-          const left = new a.User(id, snapshot(model))
-          const right = await b.User.sync(id)
+        for (let step = 0; step < 40; step++) {
+          const actor = gen.bool() ? left : right
+          const Ctor = actor === left ? a.User : b.User
+          const side = actor === left ? 'left' : 'right'
+          const command = gen.pick(commandsFor(model, gen))
+
+          command.run(actor)
+
+          t.assert.models(actor, expected(id, model), {
+            command: command.name,
+            seed,
+            side,
+            step,
+          })
+          t.assert.strictEqual(new Ctor(id, { ignored: true }), actor)
+
+          await Bus.flush()
 
           t.assert.models(left, expected(id, model), {
-            command: 'initial',
+            actor: side,
+            command: command.name,
             seed,
             side: 'left',
-            step: 'initial',
+            step,
           })
           t.assert.models(right, expected(id, model), {
-            command: 'initial',
+            actor: side,
+            command: command.name,
             seed,
             side: 'right',
-            step: 'initial',
+            step,
           })
-
-          for (let step = 0; step < 40; step++) {
-            const actor = gen.bool() ? left : right
-            const Ctor = actor === left ? a.User : b.User
-            const side = actor === left ? 'left' : 'right'
-            const command = gen.pick(commandsFor(model, gen))
-
-            command.run(actor)
-
-            t.assert.models(actor, expected(id, model), {
-              command: command.name,
-              seed,
-              side,
-              step,
-            })
-            t.assert.strictEqual(new Ctor(id, { ignored: true }), actor)
-
-            await Bus.flush()
-
-            t.assert.models(left, expected(id, model), {
-              actor: side,
-              command: command.name,
-              seed,
-              side: 'left',
-              step,
-            })
-            t.assert.models(right, expected(id, model), {
-              actor: side,
-              command: command.name,
-              seed,
-              side: 'right',
-              step,
-            })
-            t.assert.strictEqual(new a.User(id, { ignored: true }), left)
-            t.assert.strictEqual(new b.User(id, { ignored: true }), right)
-          }
-        })
-      }
-    })
+          t.assert.strictEqual(new a.User(id, { ignored: true }), left)
+          t.assert.strictEqual(new b.User(id, { ignored: true }), right)
+        }
+      })
+    }
   })
 })

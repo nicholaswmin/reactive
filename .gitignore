@@ -4,5 +4,5 @@ node_modules
 .stryker-tmp/
 *.log
 !AGENTS.md
-!AGENTS.override.md
+AGENTS.override.md
 !SECURITY.md

@@ -40,11 +40,15 @@ test/
 │   nested Reactive serialization and hydration
 ├── deep.test.js
 │   IdentifiedList granular deltas and convergence
+├── perf.test.js
+│   opt-in performance growth checks
 └── utils/
     ├── bus/index.js
     │   linked in-memory transport for replication tests
     ├── context/index.js
     │   per-test Reactive subclass factories
+    ├── perf/index.js
+    │   opt-in performance test helpers
     └── prop/index.js
         seeded property-test helper for model tests
 ```
@@ -148,6 +152,7 @@ Run:
 ```sh
 node --test test/model.test.js
 npm test
+node --run test:perf
 npm run test:cov
 npm run test:mut -- --dryRunOnly
 ```

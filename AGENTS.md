@@ -24,6 +24,8 @@ repair to handle the replication cases this runtime supports.
 
 ## Issues
 
+### Runtime
+
 - `src/snapshot.js`: preserve descendant versions when a snapshot
   subtree wins.
 - `src/reactive.js`: normalize local array mode after whole-list writes.
@@ -31,6 +33,14 @@ repair to handle the replication cases this runtime supports.
   duplicate list entries.
 - `src/reactive.js`: reject sparse arrays before IdentifiedList promotion.
 - `README.md`: avoid constructor examples that mutate reused instances.
+
+### Tech Debt
+
+- `test/utils/*`: keep reusable test helpers context-local when they add
+  repo-specific behavior, such as `t.perf.measure`.
+  Use native `node:test` APIs directly for built-in behavior, such as
+  `t.mock.fn()`.
+  Do not add globals or module-level reset state.
 
 ## Workflow
 
@@ -55,6 +65,25 @@ repair to handle the replication cases this runtime supports.
 > Generalize the idiom; do not repeat unusual examples mechanically.
 > Extract the underlying pattern and apply it where it fits.
 > Spend time at the end double-checking all aspects of the work.
+
+## Review Guidelines
+
+The following must be considered **in addition** to an existing plan.
+They do not substitute your own review plan/judgement.
+
+- Flag changes that violate identity, mutation, sync, arrays, or refs
+  guarantees described here.
+- Flag protocol changes lacking the test matrix in Definition of Done:
+  - local behavior
+  - one-way replication
+  - both directions
+  - stale or duplicate delivery
+  - snapshot repair
+  - arrays, if arrays are touched
+- Skip missing comments.
+  Minimal comments are a project idiom.
+- Treat `Reactive` proxies, private fields, and strict `t.assert.*`
+  assertions as project idioms.
 
 ## Runtime Contract
 
@@ -251,6 +280,8 @@ npm run test:mut -- --dryRunOnly
 - Do not add a fuzzing dependency, shrinker, or generic property-test
   framework unless there is concrete evidence the current seeded model
   tests are not debuggable enough.
+- Performance tests are opt-in and run with `node --run test:perf`.
+  They assert coarse growth scale, not absolute wall-clock time.
 
 ### Documentation
 
