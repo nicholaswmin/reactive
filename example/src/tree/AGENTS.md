@@ -41,7 +41,8 @@ It keeps tree UI, demo transport, peer wiring, and log rendering under
 - Initial state is passed to `super(id, data)`.
 - Post-`super` defaults are not used.
 - Child creation uses `this.constructor`.
-- Structural edits assign a fresh array.
+- Child additions mutate `children`.
+- Child removals replace `children` with a fresh array.
 
 ## Rendering Contract
 

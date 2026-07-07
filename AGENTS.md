@@ -249,7 +249,7 @@ bus.send('reactive:delta', payload)
 ```sh
 npm test
 npm run test:cov
-npm run test:mut -- --dryRunOnly
+npm run test:mut
 ```
 
 > [!TIP]

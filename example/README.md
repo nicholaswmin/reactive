@@ -1,6 +1,6 @@
 # reactive demo
 
-a `reactive` demo, running on [GitHub Pages][gh-pages]
+a local `reactive` demo for the replicated tree example
 
 ## Run locally
 
@@ -38,7 +38,6 @@ Ensure you thoroughly read and follow the [AGENTS.md][docs-llms] guidelines.
 
 [MIT][mit-spdx] - [nicholaswmin][gh-authr] - 2026
 
-[gh-pages]: https://nicholaswmin.github.io/reactive/example/
 [mit-spdx]: https://spdx.org/licenses/MIT
 [gh-authr]: https://github.com/nicholaswmin
 [docs-llms]: ./src/tree/AGENTS.md

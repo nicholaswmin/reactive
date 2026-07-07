@@ -13,7 +13,7 @@ src/
 ├── identity.js
 │   IdentifiedList, ITEM_ID, item-id helpers
 ├── path.js
-│   pathKey, valueAtPath, setAtPath, resolvePathExists
+│   pathKey, valueAtPath, setAtPath, resolveIdentifiedItemExists
 ├── version.js
 │   Lamport clock, compare, ancestor/descendant checks
 ├── serialize.js
@@ -150,11 +150,21 @@ user.tags.push('x')
 Run:
 
 ```sh
-node --test test/model.test.js
+# unit tests
 npm test
-node --run test:perf
+
+# test coverage
 npm run test:cov
-npm run test:mut -- --dryRunOnly
+
+# mutation tests
+npm run test:mut
+```
+
+Focused or opt-in checks:
+
+```sh
+node --test test/model.test.js
+node --run test:perf
 ```
 
 Fixtures:

@@ -103,6 +103,48 @@ test('drop', async t => {
   })
 })
 
+test('timing and loss', async t => {
+  await t.test('delays delivery when configured', async t => {
+    const { a, b } = Bus.createPair({ delay: 20 })
+    let received = false
+    const delivered = new Promise(resolve =>
+      b.on('delta', payload => {
+        received = true
+        resolve(payload)
+      }))
+
+    a.send('delta', { v: 1 })
+    await Bus.flush()
+
+    t.assert.strictEqual(received, false)
+    t.assert.deepStrictEqual(await delivered, { v: 1 })
+  })
+
+  await t.test('delivers with jitter enabled', async t => {
+    const { a, b } = Bus.createPair({ delay: 5, jitter: 5 })
+    const delivered = new Promise(resolve => b.on('delta', resolve))
+
+    a.send('delta', { v: 'ok' })
+
+    t.assert.deepStrictEqual(await delivered, { v: 'ok' })
+  })
+
+  await t.test('drops delivery when loss is 1', async t => {
+    const { a, b } = Bus.createPair({ loss: 1 })
+    let received = false
+
+    b.on('delta', () => {
+      received = true
+    })
+
+    a.send('delta', { v: 1 })
+    await new Promise(resolve => setTimeout(resolve, 20))
+
+    t.assert.strictEqual(received, false)
+    t.assert.strictEqual(a.sent.length, 1)
+  })
+})
+
 test('multiple handlers', async t => {
   await t.test('dispatches to all listeners', async t => {
     const { a, b } = Bus.createPair()

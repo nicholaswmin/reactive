@@ -106,6 +106,29 @@ test('#deep', async t => {
       t.assert.notStrictEqual(deltaMessage.payload.value[1].$iid, before.B)
     })
 
+    await t.test('assigns fresh ids to cloned items', async t => {
+      const { a, b } = t.ctx
+      const left = new a.User('clone-item', {
+        items: [{ name: 'A' }],
+      })
+      const right = await b.User.sync('clone-item')
+
+      left.items.push(left.items[0])
+      await Bus.flush()
+
+      left.items[1].name = 'B'
+      await Bus.flush()
+
+      t.assert.deepStrictEqual(
+        left.items.map(item => item.name),
+        ['A', 'B']
+      )
+      t.assert.deepStrictEqual(
+        right.items.map(item => item.name),
+        ['A', 'B']
+      )
+    })
+
     await t.test('keeps writes on the item boundary for nested arrays', async t => {
       const { a, bus } = t.ctx
       const user = new a.User('boundary', {

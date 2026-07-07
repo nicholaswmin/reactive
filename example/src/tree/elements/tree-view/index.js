@@ -13,33 +13,6 @@ sheet.replaceSync(`
     font:1rem system-ui;
     color:CanvasText;
   }
-  button,input,summary{
-    box-sizing:border-box;
-    min-block-size:var(--tap-target);
-    border-radius:4px;
-  }
-  button{
-    min-inline-size:var(--tap-target);
-    border:1px solid ButtonBorder;
-    color:ButtonText;
-    background:ButtonFace;
-  }
-  button:not(:disabled),summary{ cursor:pointer }
-  button:not(:disabled):hover,summary:hover{
-    background:color-mix(in srgb, CanvasText 6%, transparent);
-  }
-  button:focus-visible,
-  input:focus-visible,
-  summary:focus-visible{
-    outline:2px solid Highlight;
-    outline-offset:2px;
-  }
-  button:disabled{ cursor:not-allowed }
-  input{
-    accent-color:AccentColor;
-    color:FieldText;
-    background:Field;
-  }
   ul{
     list-style:none;
     margin:0;
@@ -71,7 +44,7 @@ export class TreeViewElement extends HTMLElement {
     render(html`
       <ul>
         ${repeat(nodes, node => node.id, node => html`
-          <li><tree-node .model=${node}></tree-node></li>
+          <li><tree-node .model=${node} .removable=${false}></tree-node></li>
         `)}
       </ul>
     `, this.shadowRoot)

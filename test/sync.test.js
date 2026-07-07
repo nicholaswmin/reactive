@@ -696,11 +696,11 @@ test('#replication', async t => {
 
     await t.test('requests repair when op targets an identified list', async t => {
       const { a, b, bus } = t.ctx
-      const user = new a.User('id-op', {
+      new a.User('id-op', {
         items: [{ name: 'A' }],
       })
 
-      await b.User.sync('id-op')
+      const remote = await b.User.sync('id-op')
 
       const start = bus.b.sent.length
 
@@ -722,7 +722,8 @@ test('#replication', async t => {
           message.payload.id === 'id-op')
 
       t.assert.ok(repairMessage)
-      t.assert.strictEqual(user.items.length, 1)
+      t.assert.strictEqual(remote.items.length, 1)
+      t.assert.strictEqual(remote.items[0].name, 'A')
     })
   })
 
@@ -950,6 +951,18 @@ test('#replication', async t => {
       await Bus.flush()
 
       t.assert.deepStrictEqual([...right.tags], ['a', 'z', 'c'])
+    })
+
+    await t.test('replicates first push to empty primitive arrays', async t => {
+      const { a, b } = t.ctx
+      const left = new a.User('empty-tags', { tags: [] })
+      const right = await b.User.sync('empty-tags')
+
+      left.tags.push('alpha')
+      await Bus.flush()
+
+      t.assert.deepStrictEqual([...left.tags], ['alpha'])
+      t.assert.deepStrictEqual([...right.tags], ['alpha'])
     })
 
     await t.test('repairs concurrent pushes to a single converged array', async t => {
@@ -1482,6 +1495,22 @@ test('#wire shape', async t => {
     t.assert.strictEqual(Array.isArray(deltaMessage.payload.value), true)
     t.assert.ok(typeof deltaMessage.payload.value[0].$iid === 'string')
     t.assert.strictEqual(right.items[0].name, 'Z')
+  })
+
+  await t.test('mixed identified-list hydration hides item ids', async t => {
+    const { a, b } = createLinkedContexts()
+    const left = new a.User('mixed-list', {
+      items: [{ name: 'A' }],
+    })
+    const right = await b.User.sync('mixed-list')
+
+    left.items.push(42)
+    await Bus.flush()
+
+    t.assert.deepStrictEqual(right.toJSON(), {
+      id: 'mixed-list',
+      items: [{ name: 'A' }, 42],
+    })
   })
 
   await t.test('non-identified array ops do not tag args with $iid', async t => {

@@ -64,6 +64,7 @@ sheet.replaceSync(`
 export class TreeNodeElement extends HTMLElement {
   #model = null
   #open = true
+  #removable = true
 
   constructor() {
     super()
@@ -78,6 +79,15 @@ export class TreeNodeElement extends HTMLElement {
 
   get model() {
     return this.#model
+  }
+
+  set removable(removable) {
+    this.#removable = Boolean(removable)
+    this.#render()
+  }
+
+  get removable() {
+    return this.#removable
   }
 
   #add = event => {
@@ -102,6 +112,25 @@ export class TreeNodeElement extends HTMLElement {
       detail: { id: this.#model.id },
     }))
     this.#render()
+  }
+
+  #remove = event => {
+    event.stopPropagation()
+    this.#model.remove(event.detail.id)
+    this.#mutated()
+  }
+
+  #requestRemove = event => {
+    if ('button' in event && event.button !== 0)
+      return
+
+    event.preventDefault()
+    event.stopPropagation()
+    this.dispatchEvent(new CustomEvent('remove', {
+      bubbles: true,
+      composed: true,
+      detail: { id: this.#model.id },
+    }))
   }
 
   #stop = event => {
@@ -155,11 +184,22 @@ export class TreeNodeElement extends HTMLElement {
               @click=${this.#add}
               @keydown=${this.#key}
               aria-label="Add child">+</button>
+            ${this.#removable ? html`
+              <button
+                type="button"
+                @click=${this.#requestRemove}
+                aria-label="Remove node">remove</button>
+            ` : ''}
           </span>
         </div>
         <ul>
           ${repeat(this.#model.children, node => node.id, node => html`
-            <li><tree-node .model=${node}></tree-node></li>
+            <li>
+              <tree-node
+                .model=${node}
+                .removable=${true}
+                @remove=${this.#remove}></tree-node>
+            </li>
           `)}
         </ul>
       </details>

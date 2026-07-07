@@ -16,16 +16,10 @@ Replicated domain objects
 ## Usage
 
 ```js
-import { Reactive } from 'reactive'
+import { Reactive } from '@nicholaswmin/reactive'
 
 class User extends Reactive {
   static type = 'app/User@1'
-
-  constructor(id, data) {
-    super(id)
-    this.name = data.name
-    this.address = data.address
-  }
 
   sayHi() {
     console.log(`Hi, I'm ${this.name} from ${this.address.city}!`)
@@ -65,10 +59,14 @@ A bus with `send(event, payload)` and `on(event, handler)`.
 ## Tests
 
 ```sh
-node --test test/model.test.js
+# unit tests
 npm test
+
+# test coverage
 npm run test:cov
-npm run test:mut -- --dryRunOnly
+
+# mutation tests
+npm run test:mut
 ```
 
 > [!NOTE]
@@ -78,8 +76,12 @@ npm run test:mut -- --dryRunOnly
 > `Generator.Assertions()` and uses `t.assert.models(...)` for the
 > seeded oracle checks.
 
-[test-unit-badge]: https://github.com/nicholaswmin/reactive/actions/workflows/test.yml/badge.svg?label=unit%20tests
-[test-unit-flow]: https://github.com/nicholaswmin/reactive/actions/workflows/test.yml
-[test-mutt-badge]: https://github.com/nicholaswmin/reactive/actions/workflows/test_mut.yml/badge.svg?label=mutation%20tests
-[test-mutt-flow]: https://github.com/nicholaswmin/reactive/actions/workflows/test_mut.yml
+[test-unit-badge]:
+https://github.com/nicholaswmin/reactive/actions/workflows/test.yml/badge.svg
+[test-unit-flow]:
+https://github.com/nicholaswmin/reactive/actions/workflows/test.yml
+[test-mutt-badge]:
+https://github.com/nicholaswmin/reactive/actions/workflows/mut.yml/badge.svg
+[test-mutt-flow]:
+https://github.com/nicholaswmin/reactive/actions/workflows/mut.yml
 [cont-guide]: ./.github/CONTRIBUTING.md
