@@ -13,7 +13,7 @@ src/
 ├── identity.js
 │   IdentifiedList, ITEM_ID, item-id helpers
 ├── path.js
-│   pathKey, valueAtPath, setAtPath, resolvePathExists
+│   pathKey, valueAtPath, setAtPath, resolveIdentifiedItemExists
 ├── version.js
 │   Lamport clock, compare, ancestor/descendant checks
 ├── serialize.js
@@ -40,11 +40,15 @@ test/
 │   nested Reactive serialization and hydration
 ├── deep.test.js
 │   IdentifiedList granular deltas and convergence
+├── perf.test.js
+│   opt-in performance growth checks
 └── utils/
     ├── bus/index.js
     │   linked in-memory transport for replication tests
     ├── context/index.js
     │   per-test Reactive subclass factories
+    ├── perf/index.js
+    │   opt-in performance test helpers
     └── prop/index.js
         seeded property-test helper for model tests
 ```
@@ -146,10 +150,21 @@ user.tags.push('x')
 Run:
 
 ```sh
-node --test test/model.test.js
+# unit tests
 npm test
+
+# test coverage
 npm run test:cov
-npm run test:mut -- --dryRunOnly
+
+# mutation tests
+npm run test:mut
+```
+
+Focused or opt-in checks:
+
+```sh
+node --test test/model.test.js
+node --run test:perf
 ```
 
 Fixtures:

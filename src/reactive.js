@@ -311,13 +311,8 @@ const applySnapshotState = (record, data, versions) => {
   replaceState(record, next.data, next.versions)
 }
 
-const applySnapshotMessage = (message, registry) => {
-  const rootCtor = registry.get(message.class)
-
-  if (!rootCtor)
-    return null
-
-  const root = recordForId(rootCtor, message.id)
+const applySnapshotMessage = (Ctor, message, registry) => {
+  const root = recordForId(Ctor, message.id)
 
   for (const ref of message.refs ?? []) {
     const Ctor = registry.get(ref.class)
@@ -550,14 +545,7 @@ const handleResponse = (Ctor, message) => {
 
   clearPending(store, message.id)
 
-  const instance = applySnapshotMessage(message, store.registry)
-
-  if (!instance) {
-    pending.reject(new Error(`Cannot hydrate ${store.type}:${message.id}`))
-    return
-  }
-
-  pending.resolve(instance)
+  pending.resolve(applySnapshotMessage(Ctor, message, store.registry))
 }
 
 const parseArgs = (id, data) =>
@@ -595,12 +583,10 @@ export class Reactive {
     const store = storeFor(Ctor)
     const snapshot = buildCachedSnapshotGraph(Ctor, id, store.registry)
 
-    if (snapshot) {
-      const instance = applySnapshotMessage(snapshot, store.registry)
-
-      if (instance)
-        return Promise.resolve(instance)
-    }
+    if (snapshot)
+      return Promise.resolve(
+        applySnapshotMessage(Ctor, snapshot, store.registry)
+      )
 
     return requestSnapshot(Ctor, id)
   }

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Multi-peer tree example for Reactive">
+  <title>Reactive tree example</title>
+  <link rel="icon" href="data:,">
+  <style>
+    html{
+      color-scheme:light dark;
+      background:Canvas;
+      color:CanvasText;
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "@nicholaswmin/reactive": "../src/index.js",
+      "lit-html": "./lib/lit-html/lit-html.js",
+      "lit-html/": "./lib/lit-html/",
+      "#identity": "../src/identity.js",
+      "#internals": "../src/internals.js",
+      "#path": "../src/path.js",
+      "#reactive": "../src/reactive.js",
+      "#serialize": "../src/serialize.js",
+      "#snapshot": "../src/snapshot.js",
+      "#version": "../src/version.js"
+    }
+  }
+  </script>
+  <script type="module" src="./src/tree/elements/demo-root/index.js"></script>
+</head>
+<body>
+  <demo-root></demo-root>
+</body>
+</html>
